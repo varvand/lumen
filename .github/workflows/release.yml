@@ -71,8 +71,16 @@ jobs:
 
   linux:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
-    # The oldest supported runner: binaries built against its glibc run on more distributions.
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: aarch64
+            runner: ubuntu-22.04-arm
+    # The oldest supported runners: binaries built against their glibc run on more distributions.
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,7 +99,7 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
-      - name: Build AppImage and .deb
+      - name: Build AppImage and .deb (${{ matrix.arch }})
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -108,13 +116,13 @@ jobs:
           ls -l release
       - uses: actions/upload-artifact@v4
         with:
-          name: release-linux
+          name: release-linux-${{ matrix.arch }}
           path: release/
           if-no-files-found: error
 
   publish:
     needs: [macos, linux]
-    # Publish only real builds of main. A failed Linux build does not hold back macOS.
+    # Publish only real builds of main. A failed Linux build (either architecture) does not hold back macOS.
     if: always() && github.event_name == 'workflow_run' && needs.macos.result == 'success'
     runs-on: ubuntu-latest
     env:
@@ -148,8 +156,11 @@ jobs:
             fi
             echo
             echo "- macOS: universal DMG (Apple silicon and Intel), ad-hoc signed and not notarized. On first launch, use System Settings → Privacy & Security → Open Anyway."
-            if ls release/*.AppImage >/dev/null 2>&1; then
-              echo "- Linux (x86_64): AppImage (make it executable, then run it) or .deb for Debian and Ubuntu."
+            linux=
+            if ls release/*_amd64.AppImage >/dev/null 2>&1; then linux="x86_64"; fi
+            if ls release/*_aarch64.AppImage >/dev/null 2>&1; then linux="${linux:+$linux and }ARM64 (aarch64)"; fi
+            if [ -n "$linux" ]; then
+              echo "- Linux ($linux): AppImage (make it executable, then run it) or .deb for Debian and Ubuntu."
             else
               echo "- Linux: not included in this build."
             fi
@@ -166,11 +177,17 @@ jobs:
           set -eu
           mkdir latest
           cp release/*.dmg latest/Lumen-macos-universal.dmg
-          for f in release/*.AppImage; do
+          for f in release/*_amd64.AppImage; do
             if [ -f "$f" ]; then cp "$f" latest/Lumen-linux-x86_64.AppImage; fi
           done
-          for f in release/*.deb; do
+          for f in release/*_amd64.deb; do
             if [ -f "$f" ]; then cp "$f" latest/Lumen-linux-amd64.deb; fi
+          done
+          for f in release/*_aarch64.AppImage; do
+            if [ -f "$f" ]; then cp "$f" latest/Lumen-linux-aarch64.AppImage; fi
+          done
+          for f in release/*_arm64.deb; do
+            if [ -f "$f" ]; then cp "$f" latest/Lumen-linux-arm64.deb; fi
           done
           # The updater manifest; installed apps poll main-latest/latest.json (see README → Updates).
           if ls release/*.sig >/dev/null 2>&1; then
