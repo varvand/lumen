@@ -15,7 +15,10 @@ A Markdown editor and learning workbench powered by AI. Svelte 5, CodeMirror 6, 
 The latest build of `main`, rebuilt automatically after CI passes:
 
 - macOS (universal, ad-hoc signed): [Lumen-macos-universal.dmg](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-macos-universal.dmg). See [first launch](#sharing-a-macos-build-without-an-apple-developer-account) for opening an app that is not notarized.
-- Linux (x86_64): [Lumen-linux-x86_64.AppImage](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-x86_64.AppImage) for most distributions (`chmod +x` it, then run it), or [Lumen-linux-amd64.deb](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-amd64.deb) for Debian and Ubuntu. Linux builds need WebKitGTK 4.1, which current distributions include.
+- Linux (x86_64): [Lumen-linux-x86_64.AppImage](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-x86_64.AppImage) for most distributions (`chmod +x` it, then run it), or [Lumen-linux-amd64.deb](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-amd64.deb) for Debian and Ubuntu.
+- Linux (ARM64): [Lumen-linux-aarch64.AppImage](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-aarch64.AppImage) or [Lumen-linux-arm64.deb](https://github.com/varvand/lumen/releases/download/main-latest/Lumen-linux-arm64.deb), for ARM machines such as a Raspberry Pi 5 or Linux on Apple silicon.
+
+Linux builds need WebKitGTK 4.1, which current distributions include.
 
 Every version is also kept as a [tagged release](https://github.com/varvand/lumen/releases).
 

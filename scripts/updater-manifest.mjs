@@ -12,8 +12,11 @@ if (!version || !tag || !dir)
 // The updater looks up `<os>-<arch>-<installer>` first, then `<os>-<arch>`.
 const kinds = [
   { suffix: '.app.tar.gz', platforms: ['darwin-aarch64', 'darwin-x86_64'] },
-  { suffix: '.AppImage', platforms: ['linux-x86_64-appimage', 'linux-x86_64'] },
-  { suffix: '.deb', platforms: ['linux-x86_64-deb'] },
+  // Tauri names Linux bundles by Debian architecture: amd64/arm64 (.deb), amd64/aarch64 (AppImage).
+  { suffix: '_amd64.AppImage', platforms: ['linux-x86_64-appimage', 'linux-x86_64'] },
+  { suffix: '_amd64.deb', platforms: ['linux-x86_64-deb'] },
+  { suffix: '_aarch64.AppImage', platforms: ['linux-aarch64-appimage', 'linux-aarch64'] },
+  { suffix: '_arm64.deb', platforms: ['linux-aarch64-deb'] },
 ];
 const files = readdirSync(dir);
 const platforms = {};
